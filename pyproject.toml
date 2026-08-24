@@ -1,0 +1,55 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ghidra-llm-copilot"
+version = "1.0.0"
+description = "An LLM copilot for reverse engineering (summaries, rename suggestions, vulnerability spotting on decompiler output) built around one security truth: decompiled code is ADVERSARIAL input and the copilot is a prompt-injection surface. Malware can embed strings/symbols that flip a naive copilots verdict from malicious to benign; the hardened copilot isolates untrusted decompiler text, detects the injection, and holds its verdict on the real code behaviour."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "vinzabe", email = "gabejar@usa.com" }]
+keywords = ["security", "reverse-engineering", "ghidra", "llm", "prompt-injection"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Information Technology",
+  "Topic :: Security",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "hypothesis>=6", "mypy>=1.8", "ruff>=0.5"]
+
+[project.scripts]
+glc = "glc.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/vinzabe/ghidra-llm-copilot"
+Issues = "https://github.com/vinzabe/ghidra-llm-copilot/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/glc"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+packages = ["glc"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ARG"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "S101", "ARG001", "ARG002", "ARG005", "F841"]

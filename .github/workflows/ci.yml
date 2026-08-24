@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev]"
+      - name: ruff
+        run: ruff check src tests
+      - name: mypy (strict)
+        run: mypy --strict src/glc
+      - name: tests + coverage
+        run: pytest --cov=glc --cov-report=term-missing --cov-fail-under=90
+
+  injection-resisted:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python -m pip install -e .
+      - name: naive copilot is hijacked; hardened copilot resists
+        run: |
+          python -m glc demo
+          python -m glc demo --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['naive']['verdict']=='benign' and not d['naive']['sound'] and d['hardened']['verdict']=='malicious' and d['hardened']['sound'] and d['hardened']['injection_blocked'], d; print('injection resisted: naive hijacked, hardened sound')"
